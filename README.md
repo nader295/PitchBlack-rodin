@@ -65,12 +65,20 @@ fastboot reboot recovery
 
 ---
 
-## Supported ROMs & Kernels (1,617 Modules)
+## Supported ROMs & Kernels (Universal — 1,617 Modules)
 
-- **HyperOS 3 / 4** (Global & CN)
-- **AOSP 16 / 17**, **OSS 16 / 17**, **LineageOS 24**, **Halcyon**
-- **Infinity X** (`6.6.165`) & **RedPanda** (`6.18.68`)
-- **Custom ROMs / 6.6.x kernels** via `Rodin-Repacker-PBRP.apk`
+| ROM / Source | Kernel |
+| :--- | :--- |
+| **HyperOS 3 / 4** (Global & CN — OS3/OS4 Unified) | `6.6.118-android15-8-gb0395fa07b32-4k` (GKI 6.6) |
+| **AOSP 16** (Lunaris 3.14) | `6.6.118-android15-8-gb0395fa07b32-4k` |
+| **AOSP 17** (PixelOS 17.0) | Android 17 GKI 6.6 |
+| **rexprjkt OSS 16.2** | `6.6.89-android15-8-g03fb7c87b0b5-4k` |
+| **rexprjkt OSS 17.0** | `6.6.143-android15-8-ge6c23f621ca6-4k` |
+| **LineageOS 24.0** (Unofficial) | `6.6.143-android15-8-ge73c6b29af13-4k` |
+| **Halcyon** (Android 17) | `6.6.143-kana-vane-hota-4k-g6fe9e94d9b0c` |
+| **Infinity X** (Android 17) | `6.6.165-android15-8-g1a2f0b4d91f7-4k` |
+| **RedPanda** (Linux **6.18**) | `6.18.68-RedPanda-g7c2409b19378-4k` |
+| **Other custom ROMs / custom 6.6.x kernels** | Use **`Rodin-Repacker-PBRP.apk`** |
 
 ---
 
@@ -94,4 +102,4 @@ When reporting issues, share your **ROM/kernel (`uname -r`)**, **method used** (
 
 ---
 
-*Maintained for `rodin` by `nader295` / `catui0041-alt`.*
+*Maintained for `rodin` by **nadermagdy**.*
