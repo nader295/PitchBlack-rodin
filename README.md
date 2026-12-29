@@ -1,123 +1,97 @@
 # PitchBlack Recovery Project (PBRP) for `rodin`
 
-Releases, flashing guide, and the **Rodin Repacker** companion app for **Xiaomi POCO X7 Pro / Redmi Turbo 4 (`rodin`, MediaTek MT6899)**.
+Releases, flashing guide, and the **Rodin Repacker** app for **Xiaomi POCO X7 Pro / Redmi Turbo 4 (`rodin`, MT6899)**.
 
-> **Note:** This repository hosts **documentation and official releases only** (no device-tree source code).
+> Releases & documentation only — no device-tree source code here.
 
 ---
 
 ## Downloads
 
-Get the latest files from [**Releases → Latest**](https://github.com/nader295/PitchBlack-rodin/releases/latest):
+[**Releases → Latest**](https://github.com/nader295/PitchBlack-rodin/releases/latest)
 
-| File | Description |
+| File | Use |
 | :--- | :--- |
-| `PBRP-rodin-Universal-AVB-DISABLED.img` | Prebuilt Universal recovery image (**unsigned / AVB disabled**). Use this on almost all unlocked-bootloader setups. |
-| `PBRP-rodin-Universal-AVB-ENABLED.img` | Prebuilt Universal recovery image (**AVB footer enabled**). Use only if your setup keeps AVB verification enabled. |
-| `Rodin-Repacker-PBRP.apk` | Android companion app (8 languages, English default) to inject **your own ROM/kernel modules** into our Universal base. |
-| `RODIN-PBRP-SHA256SUMS.txt` | SHA-256 checksums to verify every downloaded file. |
+| `PBRP-rodin-Universal-AVB-DISABLED.img` | Direct flash (AVB disabled — most unlocked devices). |
+| `PBRP-rodin-Universal-AVB-ENABLED.img` | Direct flash (only if AVB verification stays enabled). |
+| `Rodin-Repacker-PBRP.apk` | Companion app to inject your ROM/kernel modules into the Universal base. |
+| `RODIN-PBRP-SHA256SUMS.txt` | SHA-256 checksums. |
 
 ---
 
-## Which Method Should I Use?
+## Which Method?
 
-| Your situation | Recommended method |
+| Situation | Use |
 | :--- | :--- |
-| Your ROM/kernel is already in the **Supported List** below | **Method 1: Direct `.img` flash** (fastest) |
-| You are on a **different custom ROM or custom kernel** (e.g., Yuki, EVONIX, or a newer 6.6.x build) and direct `.img` bootloops or loses touch/decryption | **Method 2: `Rodin-Repacker-PBRP.apk`** (recommended for universal compatibility) |
+| ROM/kernel is in the supported list below | **Direct `.img` flash** |
+| Different custom ROM or custom kernel (bootloop / no touch / decrypt issue) | **`Rodin-Repacker-PBRP.apk`** |
 
 ---
 
-## Method 1: Flashing the Prebuilt `.img` Directly
+## Method 1: Direct `.img` Flash
 
-1. Download **`PBRP-rodin-Universal-AVB-DISABLED.img`** from Releases.
-2. Reboot your phone to **Bootloader (Fastboot)**.
-3. Flash it (no slot suffix needed — Fastboot automatically flashes the active slot):
-   ```bash
-   fastboot flash vendor_boot PBRP-rodin-Universal-AVB-DISABLED.img
-   fastboot reboot recovery
-   ```
+```bash
+fastboot flash vendor_boot PBRP-rodin-Universal-AVB-DISABLED.img
+fastboot reboot recovery
+```
 
-> **Always keep a copy of your current ROM's stock `vendor_boot.img`** before flashing, so you can easily revert if needed.
+> No slot suffix needed. Always keep a backup of your stock `vendor_boot.img`.
 
 ---
 
-## Method 2: Using `Rodin-Repacker-PBRP.apk` (Step-by-Step)
+## Method 2: `Rodin-Repacker-PBRP.apk` (Visual Guide)
 
-The app takes our proven **Universal PBRP base image** and injects **only your ROM's kernel modules**, maximizing boot, touch, USB-OTG, and decryption compatibility on custom ROMs and custom kernels.
+![Rodin Repacker 4-Step Visual Guide](docs/images/rodin-repacker-guide.png)
 
-### Step 1 — Install & Open the App
-Download and install **`Rodin-Repacker-PBRP.apk`** on your phone (English is the default; 8 languages are supported).
+- **Step 1:** Choose **Pick `vendor_boot.img`** (*No Root*) or **Dump from Device** (*Root*) → verify green card → tap **Continue**.
+- **Step 2:** The app automatically downloads the latest PBRP image with SHA-256 verification.
+- **Step 3:** Leave **both toggles OFF** *(recommended)* → tap **Build Custom Image**.
+  - Turn **`Force LZ4 ramdisk`** ON only if a custom kernel fails to boot `zstd` (auto-enabled if `CONFIG_RD_ZSTD` is missing).
+  - Turn **`Keep ROM's DTB & cmdline`** ON only if your custom kernel refuses the Universal DTB.
+- **Step 4:** Tap **Copy** and flash from Fastboot *(PC or Bugjaeger + OTG)*:
+  ```bash
+  fastboot flash vendor_boot PBRP-rodin-repacked.img
+  fastboot reboot recovery
+  ```
 
-### Step 2 — Choose Your Source `vendor_boot`
-- **No Root (recommended for everyone):** Tap **Select `vendor_boot.img`** and pick the stock `vendor_boot.img` extracted from your current ROM ZIP.
-- **With Root:** Tap **Dump from device** to automatically read the currently running `vendor_boot` partition.
+<details>
+<summary><b>View individual screenshots</b></summary>
 
-### Step 3 — Recovery Base
-The app automatically downloads the matching **`PBRP-rodin-Universal-AVB-DISABLED.img`** from Releases in the background (with a progress bar), or lets you pick a local `.img` file.
+| 1. Pick Source | 1b. Verified | 2. Download | 3. Repack | 4. Done |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Step 1](docs/images/step1-source.jpg) | ![Step 1b](docs/images/step1-verified.jpg) | ![Step 2](docs/images/step2-download.jpg) | ![Step 3](docs/images/step3-repack.jpg) | ![Step 4](docs/images/step4-done.jpg) |
 
-### Step 4 — Repack Options (For Beginners)
-- **`Force LZ4 ramdisk`:** Leave **OFF**. Turn it ON only if your custom kernel fails to boot `zstd` ramdisks (the app already turns it on automatically when `CONFIG_RD_ZSTD` is missing).
-- **`Keep ROM's DTB & cmdline (Advanced)`:** Leave **OFF (recommended)**. When OFF, the app keeps our tested Universal header, DTB, dual-path fstab, and untouched recovery — injecting **only** your ROM's kernel modules. Turn it ON only if your custom kernel refuses to boot with the Universal DTB.
-
-### Step 5 — Build & Flash
-1. Tap **Build Custom Image**.
-2. The ready-to-flash file is saved to:
-   ```text
-   Download/RodinRepacker/PBRP-rodin-repacked.img
-   ```
-3. Reboot to **Fastboot** and flash it via PC (or a second phone with Bugjaeger + OTG):
-   ```bash
-   fastboot flash vendor_boot PBRP-rodin-repacked.img
-   fastboot reboot recovery
-   ```
-
-> **Note:** On `rodin`, the bootloader write-protects `vendor_boot` while Android is booted, so always flash from **Fastboot**.
+</details>
 
 ---
 
-## Supported ROMs & Kernels (Universal Base — 1,617 Modules)
+## Supported ROMs & Kernels (1,617 Modules)
 
-- **HyperOS 3 / HyperOS 4** (Global & CN — Android 15 / `6.6.89` & OS4 baseline)
-- **AOSP 16 / 17** & **OSS 16 / 17**
-- **LineageOS 24**
-- **Halcyon**
-- **Infinity X** (`6.6.165`)
-- **RedPanda** (`6.18.68`)
-- **Other custom ROMs & custom 6.6.x kernels** via `Rodin-Repacker-PBRP.apk`
+- **HyperOS 3 / 4** (Global & CN)
+- **AOSP 16 / 17**, **OSS 16 / 17**, **LineageOS 24**, **Halcyon**
+- **Infinity X** (`6.6.165`) & **RedPanda** (`6.18.68`)
+- **Custom ROMs / 6.6.x kernels** via `Rodin-Repacker-PBRP.apk`
 
 ---
 
-## Key Features & Latest Fixes (`pbrp-rodin-build-23-1`)
+## Highlights (`pbrp-rodin-build-23-1`)
 
-- **A/B & Virtual A/B ROM Flashing Fixes** (fixes `Error applying update: 7 / kInstallDeviceOpenError`):
-  - Added **`create_pl_dev`** to expose `/dev/block/mapper/preloader_raw_{a,b}` (and `by-name` / `pl_{a,b}` symlinks) from MediaTek UFS boot LUNs.
-  - **`fs_mgr` recovery COW loop fallback:** Maps file-backed Virtual A/B COW images via loop device when `/data` is mounted directly on physical `userdata` (unencrypted / after Format Data), preventing `dm-linear -EBUSY`.
-  - **Deferred disabled-image cleanup** in recovery (`DisableAllImages` / `RemoveDisabledImages`).
-  - **Virtual A/B workspace preparation** before every A/B OTA (`/metadata/ota/snapshots`, `/metadata/gsi/ota`, `/data/gsi/ota`).
-  - **ADB Sideload fixes:** File-backed package reader (`CreateFilePackage`) for `/sideload` FUSE (no huge `mmap`) + `OpenArchiveFd(..., false)` double-close fix.
-  - **Non-destructive super unmap** (`Unmap_Super_Devices_For_Ota()`) so recovery `/vendor` is never shadowed, plus direct **`UE:`** error lines printed on screen if `update_engine_sideload` fails.
-  - Updated `BOARD_SUPER_PARTITION_SIZE` to the real `rodin` size (`11811160064` bytes / 11264 MiB).
-- **FBE & Weaver Decryption:** AIDL Weaver V2 client + native `se_omapi_recovery` (eSE1 bridge), non-blocking `ISystemSuspend` lookup, fixed `libvold` `installProvisioningKey`, `KeyStorage` optional dereference, and `Decrypt` null guards.
-- **USB-OTG Support:** Configured `/usb_otg` on `/dev/block/sdd1` / `/dev/block/sdd`.
-- **Custom 6.6 Kernel Touch Loader:** Automatically allows GKI module loading when the running kernel omits `-android15-8-` in `uname -r` if compatible modules are already loaded.
-- **Stability & Compression:** Fixed `logd` crash (working `logcat`), `TW_NO_SCREEN_BLANK := true`, `zstd -19` compression, and `verify_payload` validation.
+- **A/B & Virtual A/B ROM Flashing Fixes:** `create_pl_dev` (`preloader_raw_{a,b}`), `fs_mgr` COW loop fallback on unencrypted `/data`, deferred disabled-image cleanup, `/metadata/ota/snapshots` + `/data/gsi/ota` workspace prep, `/sideload` file-backed reader + double-close fix, non-destructive `Unmap_Super_Devices_For_Ota()` + `UE:` error lines, real `super` size (`11811160064`).
+- **FBE & Weaver Decrypt:** AIDL Weaver V2 + `se_omapi_recovery`, non-blocking `ISystemSuspend`, fixed `libvold` / `KeyStorage` / `Decrypt`.
+- **USB-OTG:** `/usb_otg` on `/dev/block/sdd1` / `/dev/block/sdd`.
+- **Custom 6.6 Touch Loader:** Accepts GKI modules when custom kernels omit `-android15-8-` in `uname -r`.
+- **Stability:** Fixed `logd`, `TW_NO_SCREEN_BLANK := true`, `zstd -19`.
 
 ---
 
-## Verify Checksums (Optional)
+## Verify Checksums & Logs
 
 ```bash
 sha256sum -c RODIN-PBRP-SHA256SUMS.txt
 ```
 
-## Troubleshooting & Logs
-
-If you run into an issue, please include:
-1. Your **ROM name, Android version, and kernel version** (`uname -r`).
-2. Whether you flashed the **prebuilt `.img`** or a **repacked image from the app**.
-3. Recovery logs (`recovery.log`, `dmesg.log`, and `logcat.txt` if available).
+When reporting issues, share your **ROM/kernel (`uname -r`)**, **method used** (`.img` vs app), and **recovery logs** (`recovery.log`, `dmesg.log`, `logcat.txt`).
 
 ---
 
-*Built for `rodin` by `nader295` / `catui0041-alt`. PitchBlack Recovery Project is maintained by the PBRP Team.*
+*Maintained for `rodin` by `nader295` / `catui0041-alt`.*
